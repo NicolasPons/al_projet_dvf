@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: dvf
+  datasource:
+    url: jdbc:h2:mem:dvf;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create
+    open-in-view: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+dvf:
+  import:
+    url-source: https://www.data.gouv.fr/api/1/datasets/r/4fa87df4-ac08-447f-8460-2daed16c2cfb
+    fichier-local: data/dvf.csv.gz
+    taille-lot: 100000

@@ -1,0 +1,231 @@
+@startuml diagramme-classes
+!pragma layout smetana
+title Projet DVF - Diagramme de classes (architecture hexagonale)
+
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+' =====================================================================
+' DOMAINE : objets métier, aucune dépendance technique
+' =====================================================================
+package "domain" #FFF4D6 {
+  class Bien {
+    - idParcelle : String
+    - adresseNumero : String
+    - adresseNomVoie : String
+    - typeLocal : String
+    - surfaceReelleBati : Integer
+    - nombrePieces : Integer
+    - surfaceTerrain : Integer
+    - nombreLots : Integer
+    - longitude : double
+    - latitude : double
+  }
+
+  class Mutation {
+    - idMutation : String
+    - dateMutation : LocalDate
+    - natureMutation : String
+    - valeurFonciere : Double
+  }
+
+  class Commune {
+    - codeCommune : String
+    - nomCommune : String
+    - codePostal : String
+    - codeDepartement : String
+  }
+
+  Mutation "1" -- "1..*" Bien
+  Commune "1" -- "0..*" Bien
+
+  class DemandePdf {
+    - id : UUID
+    - latitude : double
+    - longitude : double
+    - rayon : int
+    - statut : StatutDemande
+    - nomFichier : String
+    + demarrer() : void
+    + terminer(nomFichier : String) : void
+    + echouer() : void
+  }
+
+  enum StatutDemande {
+    EN_ATTENTE
+    EN_COURS
+    TERMINEE
+    ERREUR
+  }
+
+  DemandePdf --> StatutDemande
+}
+
+' =====================================================================
+' APPLICATION : cas d'utilisation (ports entrants), besoins (ports sortants)
+' =====================================================================
+package "application" #E3F0FF {
+
+  package "port.in" {
+    interface ImporterBiensUseCase {
+      + importerLotSuivant() : int
+    }
+    interface RechercherBiensUseCase {
+      + rechercher(latitude : double, longitude : double, rayon : int) : List<Bien>
+    }
+    interface DemanderPdfUseCase {
+      + demander(latitude : double, longitude : double, rayon : int) : DemandePdf
+      + consulter(id : UUID) : Optional<DemandePdf>
+      + telecharger(id : UUID) : byte[]
+    }
+  }
+
+  package "service" {
+    class ImporterBiensService {
+      - tailleLot : int
+      - position : int
+    }
+    class RechercherBiensService {
+      - {static} METRES_PAR_DEGRE : int = 111000
+    }
+    class DemanderPdfService
+  }
+
+  package "port.out" {
+    interface SourceBiensPort {
+      + lire(debut : int, nombre : int) : List<Bien>
+    }
+    interface BienRepositoryPort {
+      + enregistrer(biens : List<Bien>) : void
+      + chercherDansZone(latMin : double, latMax : double, lngMin : double, lngMax : double) : List<Bien>
+    }
+    interface FileAttentePort {
+      + ajouter(tache : Runnable) : void
+    }
+    interface GenerateurPdfPort {
+      + generer(demande : DemandePdf, biens : List<Bien>) : byte[]
+    }
+    interface StockagePdfPort {
+      + enregistrer(nomFichier : String, contenu : byte[]) : void
+      + lire(nomFichier : String) : byte[]
+    }
+    interface DemandePdfRepositoryPort {
+      + enregistrer(demande : DemandePdf) : void
+      + trouver(id : UUID) : Optional<DemandePdf>
+    }
+  }
+
+  ImporterBiensUseCase <|.. ImporterBiensService
+  RechercherBiensUseCase <|.. RechercherBiensService
+  DemanderPdfUseCase <|.. DemanderPdfService
+
+  ImporterBiensService --> SourceBiensPort
+  ImporterBiensService --> BienRepositoryPort
+  RechercherBiensService --> BienRepositoryPort
+  DemanderPdfService --> RechercherBiensUseCase
+  DemanderPdfService --> FileAttentePort
+  DemanderPdfService --> GenerateurPdfPort
+  DemanderPdfService --> StockagePdfPort
+  DemanderPdfService --> DemandePdfRepositoryPort
+}
+
+' =====================================================================
+' ADAPTATEURS ENTRANTS : ceux qui appellent l'application
+' =====================================================================
+package "adapter.in" #E6F7E6 {
+  class ImportScheduler {
+    + lancerImport() : void
+  }
+  class BienController <<RestController>> {
+    + rechercher(latitude : double, longitude : double, rayon : int) : List<BienResponse>
+  }
+  class BienResponse <<record>> {
+    + idMutation : String
+    + dateMutation : LocalDate
+    + natureMutation : String
+    + valeurFonciere : Double
+    + adresse : String
+    + codePostal : String
+    + nomCommune : String
+    + typeLocal : String
+    + surfaceReelleBati : Integer
+    + nombrePieces : Integer
+    + latitude : double
+    + longitude : double
+    + {static} depuis(bien : Bien) : BienResponse
+  }
+  BienController ..> BienResponse
+  class PdfController <<Controller>> {
+    + afficherFormulaire() : String
+    + demanderPdf(latitude : double, longitude : double, rayon : int) : String
+    + suivreDemande(id : UUID) : String
+    + telechargerPdf(id : UUID) : byte[]
+  }
+}
+
+ImportScheduler --> ImporterBiensUseCase
+BienController --> RechercherBiensUseCase
+PdfController --> DemanderPdfUseCase
+
+' =====================================================================
+' ADAPTATEURS SORTANTS : ceux que l'application appelle
+' =====================================================================
+package "adapter.out" #F3E6F7 {
+  class CsvBienSource
+  class BienRepositoryAdapter
+  class BienEntity <<Entity>> {
+    - id : Long
+  }
+  class MutationEntity <<Entity>> {
+    - idMutation : String <<Id>>
+  }
+  class CommuneEntity <<Entity>> {
+    - codeCommune : String <<Id>>
+  }
+  interface BienJpaRepository <<Spring Data>> {
+    + findByLatitudeBetweenAndLongitudeBetween(...) : List<BienEntity>
+  }
+  BienEntity "0..*" --> "1" MutationEntity : @ManyToOne
+  BienEntity "0..*" --> "1" CommuneEntity : @ManyToOne
+  class FileAttenteMemoire {
+    - executeur : ExecutorService
+  }
+  class GenerateurPdfOpenPdf
+  class StockageMinio
+  class DemandePdfRepositoryMemoire {
+    - demandes : Map<UUID, DemandePdf>
+  }
+
+  BienRepositoryAdapter --> BienJpaRepository
+  BienJpaRepository ..> BienEntity
+}
+
+SourceBiensPort <|.. CsvBienSource
+BienRepositoryPort <|.. BienRepositoryAdapter
+FileAttentePort <|.. FileAttenteMemoire
+GenerateurPdfPort <|.. GenerateurPdfOpenPdf
+StockagePdfPort <|.. StockageMinio
+DemandePdfRepositoryPort <|.. DemandePdfRepositoryMemoire
+
+' =====================================================================
+' CONFIGURATION : branche les services sur les adaptateurs
+' =====================================================================
+package "config" #EEEEEE {
+  class BeanConfig <<Configuration>>
+}
+
+BeanConfig ..> ImporterBiensService : crée
+BeanConfig ..> RechercherBiensService : crée
+BeanConfig ..> DemanderPdfService : crée
+
+legend right
+  | Couleur | Couche | Responsable |
+  |<#FFF4D6>| domain | Nico + Léo |
+  |<#E3F0FF>| application | ports : Nico + Léo |
+  |<#E6F7E6>| adapter.in | Scheduler, REST : Nico / Web : Léo |
+  |<#F3E6F7>| adapter.out | CSV, JPA : Nico / file, PDF, MinIO, demandes : Léo |
+endlegend
+
+@enduml
