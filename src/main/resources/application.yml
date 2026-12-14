@@ -9,6 +9,11 @@ spring:
     hibernate:
       ddl-auto: create
     open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 1000
+        order_inserts: true
   h2:
     console:
       enabled: true
