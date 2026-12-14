@@ -1,7 +1,14 @@
 //By Léo Piton M1 AL
 package fr.esgi.dvf.adapter.out.pdf;
 
-import com.lowagie.text.*;
+import com.lowagie.text.Chunk;
+import com.lowagie.text.Document;
+import com.lowagie.text.DocumentException;
+import com.lowagie.text.Font;
+import com.lowagie.text.FontFactory;
+import com.lowagie.text.PageSize;
+import com.lowagie.text.Paragraph;
+import com.lowagie.text.Phrase;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
@@ -58,14 +65,13 @@ public class GenerateurPdfOpenPdf implements GenerateurPdfPort {
         return sortie.toByteArray();
     }
 
-    /** Regroupe les biens par mutation, de la plus récente à la plus ancienne. */
     private List<List<Bien>> regrouperParMutation(List<Bien> biens) {
         Map<String, List<Bien>> parMutation = biens.stream().collect(Collectors.groupingBy(
-                b -> b.getMutation().getIdMutation(), LinkedHashMap::new, Collectors.toList()));
+                b -> b.mutation().idMutation(), LinkedHashMap::new, Collectors.toList()));
 
         return parMutation.values().stream()
                 .sorted(Comparator.comparing(
-                        (List<Bien> groupe) -> groupe.get(0).getMutation().getDateMutation(),
+                        (List<Bien> groupe) -> groupe.get(0).mutation().dateMutation(),
                         Comparator.nullsLast(Comparator.<LocalDate>reverseOrder())))
                 .toList();
     }
@@ -83,7 +89,7 @@ public class GenerateurPdfOpenPdf implements GenerateurPdfPort {
     private PdfPTable tableau(List<List<Bien>> mutations) {
         PdfPTable table = new PdfPTable(new float[]{1.2f, 1.8f, 1.4f, 3.5f, 3f});
         table.setWidthPercentage(100);
-        table.setHeaderRows(1);   // l'en-tête se répète sur chaque page
+        table.setHeaderRows(1);   
 
         for (String titre : List.of("Date", "Nature", "Valeur foncière", "Adresse(s)", "Bien(s)")) {
             PdfPCell cellule = new PdfPCell(new Phrase(titre, ENTETE));
@@ -94,10 +100,10 @@ public class GenerateurPdfOpenPdf implements GenerateurPdfPort {
 
         NumberFormat euros = NumberFormat.getCurrencyInstance(Locale.FRANCE);
         for (List<Bien> groupe : mutations) {
-            Mutation m = groupe.get(0).getMutation();
-            table.addCell(cellule(m.getDateMutation() == null ? "" : m.getDateMutation().format(DATE)));
-            table.addCell(cellule(texte(m.getNatureMutation())));
-            table.addCell(cellule(m.getValeurFonciere() == null ? "Non renseignée" : euros.format(m.getValeurFonciere())));
+            Mutation m = groupe.get(0).mutation();
+            table.addCell(cellule(m.dateMutation() == null ? "" : m.dateMutation().format(DATE)));
+            table.addCell(cellule(texte(m.natureMutation())));
+            table.addCell(cellule(m.valeurFonciere() == null ? "Non renseignée" : euros.format(m.valeurFonciere())));
             table.addCell(cellule(groupe.stream().map(this::adresse).distinct().collect(Collectors.joining("\n"))));
             table.addCell(cellule(groupe.stream().map(this::description).collect(Collectors.joining("\n"))));
         }
@@ -111,17 +117,17 @@ public class GenerateurPdfOpenPdf implements GenerateurPdfPort {
     }
 
     private String adresse(Bien b) {
-        Commune c = b.getCommune();
-        String rue = (texte(b.getAdresseNumero()) + " " + texte(b.getAdresseNomVoie())).trim();
-        String ville = c == null ? "" : (texte(c.getCodePostal()) + " " + texte(c.getNomCommune())).trim();
+        Commune c = b.commune();
+        String rue = (texte(b.adresseNumero()) + " " + texte(b.adresseNomVoie())).trim();
+        String ville = c == null ? "" : (texte(c.codePostal()) + " " + texte(c.nomCommune())).trim();
         return rue.isEmpty() ? ville : rue + ", " + ville;
     }
 
     private String description(Bien b) {
-        StringBuilder sb = new StringBuilder(b.getTypeLocal() == null ? "Terrain / sans local" : b.getTypeLocal());
-        if (b.getSurfaceReelleBati() != null) sb.append(" · ").append(b.getSurfaceReelleBati()).append(" m²");
-        if (b.getNombrePieces() != null && b.getNombrePieces() > 0) sb.append(" · ").append(b.getNombrePieces()).append(" p.");
-        if (b.getSurfaceTerrain() != null) sb.append(" · terrain ").append(b.getSurfaceTerrain()).append(" m²");
+        StringBuilder sb = new StringBuilder(b.typeLocal() == null ? "Terrain / sans local" : b.typeLocal());
+        if (b.surfaceReelleBati() != null) sb.append(" · ").append(b.surfaceReelleBati()).append(" m²");
+        if (b.nombrePieces() != null && b.nombrePieces() > 0) sb.append(" · ").append(b.nombrePieces()).append(" p.");
+        if (b.surfaceTerrain() != null) sb.append(" · terrain ").append(b.surfaceTerrain()).append(" m²");
         return sb.toString();
     }
 

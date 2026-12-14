@@ -14,6 +14,7 @@ public class DemanderPdfService implements DemanderPdfUseCase {
     private final GenerateurPdfPort generateur;
     private final StockagePdfPort stockage;
     private final RechercherBiensUseCase recherche;
+    private static final System.Logger LOG = System.getLogger(DemanderPdfService.class.getName());
 
     public DemanderPdfService(DemandePdfRepositoryPort demandes, FileAttentePort fileAttente,
                               GenerateurPdfPort generateur, StockagePdfPort stockage,
@@ -43,7 +44,7 @@ public class DemanderPdfService implements DemanderPdfUseCase {
         
         valider(latitude, longitude, rayon);
 
-        DemandePdf demande = new DemandePdf(UUID.randomUUID(), latitude, longitude, rayon); // statut EN_ATTENTE
+        DemandePdf demande = new DemandePdf(latitude, longitude, rayon);
         demandes.enregistrer(demande);
 
         UUID id = demande.getId();
