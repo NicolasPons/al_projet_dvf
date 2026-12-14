@@ -1,0 +1,23 @@
+services:
+  stockage:
+    image: chrislusf/seaweedfs
+    command: server -s3 -dir=/data
+    ports:
+      - "8333:8333"
+    volumes:
+      - stockage-data:/data
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      STOCKAGE_ENDPOINT: http://stockage:8333
+      STOCKAGE_ACCESS_KEY: dvfadmin
+      STOCKAGE_SECRET_KEY: dvfadmin123
+      STOCKAGE_BUCKET: dvf-pdf
+    depends_on:
+      - stockage
+
+volumes:
+  stockage-data:
