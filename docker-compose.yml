@@ -1,3 +1,4 @@
+
 services:
   stockage:
     image: chrislusf/seaweedfs

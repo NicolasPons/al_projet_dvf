@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>DVF – Demande de PDF</title>
+    <style>
+        body { font-family: sans-serif; max-width: 520px; margin: 40px auto; }
+        label { display: block; margin: 12px 0 4px; }
+        input { width: 100%; padding: 6px; box-sizing: border-box; }
+        button { margin-top: 16px; padding: 8px 16px; }
+        .erreur { color: #b00020; }
+    </style>
+</head>
+<body>
+<h1>Transactions immobilières (DVF)</h1>
+<p>Indiquez un point et un rayon pour obtenir le PDF des transactions de la zone.</p>
+
+<p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+
+<form method="post" th:action="@{/pdf}">
+    <label for="latitude">Latitude</label>
+    <input id="latitude" name="latitude" type="number" step="any" required
+           th:value="${latitude} ?: 45.74386">
+
+    <label for="longitude">Longitude</label>
+    <input id="longitude" name="longitude" type="number" step="any" required
+           th:value="${longitude} ?: 4.87309">
+
+    <label for="rayon">Rayon (mètres)</label>
+    <input id="rayon" name="rayon" type="number" min="1" required
+           th:value="${rayon} ?: 500">
+
+    <button type="submit">Générer le PDF</button>
+</form>
+</body>
+</html>

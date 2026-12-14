@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="3"
+          th:if="${demande.statut.name() == 'EN_ATTENTE' or demande.statut.name() == 'EN_COURS'}">
+    <title>DVF – Suivi de la demande</title>
+    <style>
+        body { font-family: sans-serif; max-width: 520px; margin: 40px auto; }
+        .statut { font-weight: bold; }
+    </style>
+</head>
+<body>
+<h1>Suivi de votre demande</h1>
+
+<p>Zone : latitude <span th:text="${demande.latitude}"></span>,
+   longitude <span th:text="${demande.longitude}"></span>,
+   rayon <span th:text="${demande.rayon}"></span> m</p>
+
+<div th:switch="${demande.statut.name()}">
+    <p th:case="'EN_ATTENTE'">Statut : <span class="statut">en attente</span>. D'autres PDF sont en cours de génération, votre demande est dans la file.</p>
+    <p th:case="'EN_COURS'">Statut : <span class="statut">génération en cours…</span></p>
+    <p th:case="'TERMINEE'">Statut : <span class="statut">terminé</span>.
+        <a th:href="@{/pdf/{id}/fichier(id=${demande.id})}">Télécharger le PDF</a></p>
+    <p th:case="'ERREUR'">Statut : <span class="statut">erreur</span>. La génération a échoué.</p>
+</div>
+
+<p><a th:href="@{/}">Nouvelle demande</a></p>
+</body>
+</html>
