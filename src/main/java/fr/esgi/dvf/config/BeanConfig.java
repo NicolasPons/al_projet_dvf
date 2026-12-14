@@ -1,9 +1,11 @@
 package fr.esgi.dvf.config;
 
 import fr.esgi.dvf.application.port.in.ImporterBiensUseCase;
+import fr.esgi.dvf.application.port.in.RechercherBiensUseCase;
 import fr.esgi.dvf.application.port.out.BienRepositoryPort;
 import fr.esgi.dvf.application.port.out.SourceBiensPort;
 import fr.esgi.dvf.application.service.ImporterBiensService;
+import fr.esgi.dvf.application.service.RechercherBiensService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,5 +24,10 @@ public class BeanConfig {
                                                      BienRepositoryPort repository,
                                                      @Value("${dvf.import.taille-lot}") int tailleLot) {
         return new ImporterBiensService(source, repository, tailleLot);
+    }
+
+    @Bean
+    public RechercherBiensUseCase rechercherBiensUseCase(BienRepositoryPort repository) {
+        return new RechercherBiensService(repository);
     }
 }
