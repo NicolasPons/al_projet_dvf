@@ -26,3 +26,9 @@ dvf:
     fichier-local: data/dvf.csv.gz
     taille-lot: 100000
     intervalle: PT5M
+
+stockage:
+  endpoint: ${STOCKAGE_ENDPOINT:http://localhost:8333}
+  access-key: ${STOCKAGE_ACCESS_KEY:dvfadmin}
+  secret-key: ${STOCKAGE_SECRET_KEY:dvfadmin123}
+  bucket: ${STOCKAGE_BUCKET:dvf-pdf}
