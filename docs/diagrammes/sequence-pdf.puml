@@ -1,0 +1,73 @@
+@startuml sequence-pdf
+title Projet DVF - Diagramme de séquence : génération d'un PDF
+
+actor "Utilisateur" as U
+box "adapter.in" #E6F7E6
+  participant ":PdfController" as C
+end box
+box "application" #E3F0FF
+  participant ":DemanderPdfService" as S <<DemanderPdfUseCase>>
+  participant ":RechercherBiensService" as R <<RechercherBiensUseCase>>
+end box
+box "adapter.out" #F3E6F7
+  participant ":DemandePdfRepositoryMemoire" as D <<DemandePdfRepositoryPort>>
+  participant ":FileAttenteMemoire" as F <<FileAttentePort>>
+  participant ":GenerateurPdfOpenPdf" as G <<GenerateurPdfPort>>
+  participant ":StockageS3" as P <<StockagePdfPort>>
+end box
+
+== Demande ==
+U -> C : POST /pdf (latitude, longitude, rayon)
+C -> S : demander(latitude, longitude, rayon)
+S -> S : valider(...)
+alt paramètres invalides
+  S --> C : IllegalArgumentException
+  C --> U : formulaire avec le message d'erreur
+else paramètres valides
+  S -> D : enregistrer(demande EN_ATTENTE)
+  S -> F : ajouter(tâche)
+  S --> C : DemandePdf
+  C --> U : redirection vers /pdf/{id}
+end
+
+== Traitement en arrière-plan : un seul thread, donc un seul PDF à la fois ==
+F ->> S : traiter(id)
+activate S
+S -> D : trouver(id)
+D --> S : demande
+S -> S : demande.demarrer()
+S -> D : enregistrer(demande EN_COURS)
+group try
+  S -> R : rechercher(latitude, longitude, rayon)
+  R --> S : List<Bien>
+  S -> G : generer(demande, biens)
+  G --> S : byte[]
+  S -> P : enregistrer(nomFichier, pdf)
+  S -> S : demande.terminer(nomFichier)
+else exception
+  S -> S : demande.echouer()
+end
+S -> D : enregistrer(demande TERMINEE ou ERREUR)
+deactivate S
+
+== Suivi et téléchargement ==
+loop toutes les 3 s tant que EN_ATTENTE ou EN_COURS
+  U -> C : GET /pdf/{id}
+  C -> S : consulter(id)
+  S -> D : trouver(id)
+  D --> S : demande
+  S --> C : demande
+  C --> U : page de suivi
+end
+opt demande TERMINEE
+  U -> C : GET /pdf/{id}/fichier
+  C -> S : telecharger(id)
+  S -> D : trouver(id)
+  D --> S : demande
+  S -> P : lire(nomFichier)
+  P --> S : byte[]
+  S --> C : byte[]
+  C --> U : fichier PDF
+end
+
+@enduml

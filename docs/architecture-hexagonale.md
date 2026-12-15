@@ -3,7 +3,7 @@
 ## 1. Le principe en une phrase
 
 On place le **cœur métier** (domaine et cas d'utilisation) au centre, et on le rend **indépendant de toute technique** :
-base de données, fichier CSV, HTTP, Spring, MinIO… Le cœur définit ce dont il a besoin sous forme d'**interfaces (ports)**,
+base de données, fichier CSV, HTTP, Spring, stockage S3… Le cœur définit ce dont il a besoin sous forme d'**interfaces (ports)**,
 et la technique vient s'y brancher sous forme d'**implémentations (adaptateurs)**.
 
 Ce modèle a été proposé par Alistair Cockburn sous le nom *Ports and Adapters*. L'hexagone n'a pas de sens
@@ -12,7 +12,7 @@ ou par lesquels elle utilise le monde extérieur.
 
 ```
                     ┌──────────────────────── ADAPTATEURS ENTRANTS ────────────────────────┐
-                    │  ImportScheduler (@Scheduled)    BienController (REST)    web (B)    │
+                    │  ImportScheduler (@Scheduled)    BienController (REST) PdfController │
                     └───────────────┬───────────────────────┬──────────────────────┬───────┘
                                     │ appelle               │ appelle              │
                          ┌──────────▼───────────────────────▼──────────────────────▼─────────┐
@@ -29,7 +29,7 @@ ou par lesquels elle utilise le monde extérieur.
                          └──────────▲───────────────────────▲──────────────────────▲─────────┘
                                     │ implémente            │ implémente           │ implémente
                     ┌───────────────┴───────────────────────┴──────────────────────┴───────┐
-                    │  CsvBienSource (fichier)   BienRepositoryAdapter (H2/JPA)   MinIO (B)  │
+                    │  CsvBienSource (fichier)   BienRepositoryAdapter (H2/JPA)   StockageS3 │
                     └──────────────────────── ADAPTATEURS SORTANTS ────────────────────────┘
 ```
 
@@ -41,8 +41,8 @@ ou par lesquels elle utilise le monde extérieur.
 | **Port entrant** | Interface qui décrit **ce que l'application sait faire**. Elle est appelée par l'extérieur. | `ImporterBiensUseCase`, `RechercherBiensUseCase`, `DemanderPdfUseCase` |
 | **Port sortant** | Interface qui décrit **ce dont l'application a besoin**. Elle est définie par le cœur et implémentée à l'extérieur. | `SourceBiensPort`, `BienRepositoryPort`, `FileAttentePort`, `GenerateurPdfPort`, `StockagePdfPort`, `DemandePdfRepositoryPort` |
 | **Service** | Implémentation d'un port entrant. Contient la logique applicative et n'utilise que des ports. | `ImporterBiensService`, `RechercherBiensService`, `DemanderPdfService` |
-| **Adaptateur entrant** (*driving*) | Traduit une sollicitation extérieure en appel d'un port entrant. | `BienController` (HTTP), `ImportScheduler` (horloge), contrôleur Thymeleaf (B) |
-| **Adaptateur sortant** (*driven*) | Implémente un port sortant avec une technologie précise. | `CsvBienSource` (fichier gzip), `BienRepositoryAdapter` (JPA/H2), MinIO, OpenPDF, file d'attente (B) |
+| **Adaptateur entrant** (*driving*) | Traduit une sollicitation extérieure en appel d'un port entrant. | `BienController` (HTTP), `ImportScheduler` (horloge), `PdfController` (formulaire Thymeleaf) |
+| **Adaptateur sortant** (*driven*) | Implémente un port sortant avec une technologie précise. | `CsvBienSource` (fichier gzip), `BienRepositoryAdapter` (JPA/H2), `StockageS3` (SeaweedFS), `GenerateurPdfOpenPdf` (OpenPDF), `FileAttenteMemoire`, `DemandePdfRepositoryMemoire` |
 | **Configuration** | Assemble le tout : crée les services et leur donne les adaptateurs. | `BeanConfig` |
 
 ## 3. Organisation des packages
@@ -58,11 +58,14 @@ fr.esgi.dvf
 │   ├── in
 │   │   ├── scheduler          ImportScheduler
 │   │   ├── rest               BienController, BienResponse
-│   │   └── web                formulaire PDF (B)
+│   │   └── web                PdfController (formulaire, suivi, téléchargement)
 │   └── out
 │       ├── csv                CsvBienSource, ConvertisseurLigneDvf
 │       ├── persistence        entités JPA, repositories Spring Data, BienRepositoryAdapter
-│       └── queue, pdf, storage, memory   (B)
+│       ├── file               FileAttenteMemoire
+│       ├── pdf                GenerateurPdfOpenPdf
+│       ├── stockage           StockageS3
+│       └── demande            DemandePdfRepositoryMemoire
 └── config                     BeanConfig
 ```
 
@@ -138,15 +141,16 @@ code postal…). On peut ainsi faire évoluer le domaine sans casser le JSON des
 La validation des paramètres HTTP (`@DecimalMin`, `@Positive`, `@Max(5000)`) et la documentation Swagger
 (`@Operation`, `@Parameter`) sont aussi dans l'adaptateur, car ce sont des préoccupations du protocole HTTP.
 
-### 4.5 Deux adaptateurs entrants, deux mondes extérieurs
+### 4.5 Trois adaptateurs entrants, trois façons de solliciter l'application
 
 - `ImportScheduler` est piloté par **l'horloge** (`@Scheduled`, au démarrage puis toutes les 5 minutes).
-- `BienController` est piloté par **un client HTTP**.
+- `BienController` est piloté par **un client HTTP** qui attend du JSON.
+- `PdfController` est piloté par **un utilisateur dans son navigateur**.
 
-Tous deux ne connaissent qu'un port entrant. Le service d'import ne sait pas qu'il est appelé par un
+Chacun ne connaît qu'un port entrant. Le service d'import ne sait pas qu'il est appelé par un
 planificateur : il pourrait l'être par un bouton, une ligne de commande ou un test.
 
-## 5. Déroulé des deux cas d'utilisation 
+## 5. Déroulé des trois cas d'utilisation
 
 ### Import d'un lot
 
@@ -174,6 +178,30 @@ BienController ──► RechercherBiensUseCase.rechercher(lat, lng, rayon)
 BienController ◄── List<Bien>  ──►  List<BienResponse>  ──►  JSON
 ```
 
+### Génération d'un PDF
+
+```
+POST /pdf (latitude, longitude, rayon)
+PdfController ──► DemanderPdfUseCase.demander(lat, lng, rayon)
+                        │  (DemanderPdfService : valide les paramètres)
+                        ├──► DemandePdfRepositoryPort.enregistrer(demande EN_ATTENTE)
+                        └──► FileAttentePort.ajouter(tâche)              → FileAttenteMemoire
+PdfController ◄── demande  ──►  redirection vers la page de suivi /pdf/{id}
+
+Plus tard, dans l'unique thread de la file :
+DemanderPdfService      ├──  demande EN_COURS
+                        ├──► RechercherBiensUseCase.rechercher(…)        → même recherche que l'API
+                        ├──► GenerateurPdfPort.generer(demande, biens)   → GenerateurPdfOpenPdf
+                        ├──► StockagePdfPort.enregistrer(nom, pdf)       → StockageS3
+                        └──  demande TERMINEE (ou ERREUR en cas d'exception)
+```
+
+**Un seul PDF à la fois** : `FileAttenteMemoire` utilise un `ExecutorService` à un seul thread. Les demandes
+de tous les utilisateurs passent par cette file et sont traitées dans leur ordre d'arrivée. La page de suivi
+se rafraîchit toutes les 3 secondes, puis propose le téléchargement.
+
+Voir `docs/diagrammes/sequence-pdf.puml` et `etat-transition-demande-pdf.puml`.
+
 ## 6. L'intérêt de cette architecture, concrètement dans ce projet
 
 ### 6.1 Tester le métier sans rien démarrer
@@ -196,7 +224,7 @@ pour tester un compteur.
 | Import planifié → bouton d'administration | un nouvel adaptateur entrant qui appelle `ImporterBiensUseCase` | tout le reste |
 | REST → GraphQL ou CLI | un nouvel adaptateur entrant | tout le reste |
 | Carré → vrai cercle (calcul de distance) | `RechercherBiensService` uniquement | adaptateurs, API |
-| MinIO → AWS S3  | l'adaptateur qui implémente `StockagePdfPort` | `DemanderPdfService` |
+| SeaweedFS → AWS S3 | la configuration `stockage.*`, éventuellement `StockageS3` | `DemanderPdfService` |
 
 
 ### 6.3 Réutiliser un cas d'utilisation
@@ -214,7 +242,7 @@ besoin est réalisé techniquement.
 
 ### 6.5 Des choix techniques repoussés et réversibles
 
-Le choix de H2, du CSV gzip, de MinIO ou d'OpenPDF est confiné dans un adaptateur. Ces décisions peuvent
+Le choix de H2, du CSV gzip, de SeaweedFS ou d'OpenPDF est confiné dans un adaptateur. Ces décisions peuvent
 être prises tard, et changées sans risque pour le cœur. Par exemple, la recherche par carré est une
 approximation assumée : si elle ne suffit plus, on la remplace dans un seul service.
 
@@ -231,11 +259,25 @@ approximation assumée : si elle ne suffit plus, on la remplace dans un seul ser
 - **Une discipline à tenir** : rien n'empêche techniquement d'importer une classe JPA dans un service.
   La règle repose sur la vigilance de l'équipe et la relecture. Un outil comme ArchUnit pourrait la
   vérifier automatiquement ; nous ne l'avons pas ajouté pour rester simples.
-- **Un état en mémoire** : la position d'import est un compteur dans `ImporterBiensService`. C'est cohérent
+- **Un état en mémoire** : la file d'attente et les demandes de PDF sont perdues au redémarrage (les fichiers
+  déjà stockés restent dans le S3). La position d'import est un compteur dans `ImporterBiensService`. C'est cohérent
   parce que H2 est en mémoire (tout repart de zéro au redémarrage), mais avec une base persistante il
   faudrait la stocker via un port.
 
-## 8. Comparaison avec une architecture en couches classique
+## 8. Le déploiement
+
+`docker-compose.yml` démarre deux conteneurs avec `docker compose up --build` :
+
+| Conteneur | Rôle | Port |
+|---|---|---|
+| `app` | l'application Spring Boot, construite par le `Dockerfile` (compilation avec un JDK 25, exécution avec un JRE 25) | 8080 |
+| `stockage` | SeaweedFS, un serveur compatible S3, gratuit et local. Ses fichiers sont gardés dans un volume Docker. | 8333 |
+
+L'adresse et les identifiants du stockage sont passés à l'application par des variables d'environnement
+(`STOCKAGE_ENDPOINT`, `STOCKAGE_BUCKET`…). `StockageS3` utilise la bibliothèque cliente MinIO, qui sait parler
+à un serveur compatible S3. H2 n'a pas de conteneur : la base tourne en mémoire dans l'application.
+
+## 9. Comparaison avec une architecture en couches classique
 
 | | Couches classiques | Hexagonale (notre projet) |
 |---|---|---|
@@ -246,7 +288,7 @@ approximation assumée : si elle ne suffit plus, on la remplace dans un seul ser
 | Changer de base ou de source | touche le service | touche un adaptateur |
 | Nombre de classes | faible | plus élevé |
 
-## 9. Questions probables en soutenance
+## 10. Questions probables en soutenance
 
 - **Où est le métier ?** Dans `domain` et `application/service`. Aucun import Spring ni JPA.
 - **Pourquoi `BeanConfig` plutôt que `@Service` ?** Pour que les services restent indépendants de Spring :

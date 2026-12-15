@@ -88,7 +88,7 @@ package "application" #E3F0FF {
       - position : int
     }
     class RechercherBiensService {
-      - {static} METRES_PAR_DEGRE : int = 111000
+      - {static} METRES_PAR_DEGRE : double = 111000
     }
     class DemanderPdfService
   }
@@ -201,7 +201,7 @@ package "adapter.out" #F3E6F7 {
     - executeur : ExecutorService
   }
   class GenerateurPdfOpenPdf
-  class StockageMinio
+  class StockageS3
   class DemandePdfRepositoryMemoire {
     - demandes : Map<UUID, DemandePdf>
   }
@@ -214,7 +214,7 @@ SourceBiensPort <|.. CsvBienSource
 BienRepositoryPort <|.. BienRepositoryAdapter
 FileAttentePort <|.. FileAttenteMemoire
 GenerateurPdfPort <|.. GenerateurPdfOpenPdf
-StockagePdfPort <|.. StockageMinio
+StockagePdfPort <|.. StockageS3
 DemandePdfRepositoryPort <|.. DemandePdfRepositoryMemoire
 
 ' =====================================================================
@@ -233,7 +233,7 @@ legend right
   |<#FFF4D6>| domain | Nico + Léo |
   |<#E3F0FF>| application | ports : Nico + Léo |
   |<#E6F7E6>| adapter.in | Scheduler, REST : Nico / Web : Léo |
-  |<#F3E6F7>| adapter.out | CSV, JPA : Nico / file, PDF, MinIO, demandes : Léo |
+  |<#F3E6F7>| adapter.out | CSV, JPA : Nico / file, PDF, stockage S3, demandes : Léo |
 endlegend
 
 @enduml

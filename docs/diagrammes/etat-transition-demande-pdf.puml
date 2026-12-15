@@ -1,0 +1,17 @@
+@startuml etat-transition-demande-pdf
+!pragma layout smetana
+title Projet DVF - Diagramme d'état-transition : DemandePdf
+
+state "EN_ATTENTE" as EN_ATTENTE : la demande est dans la file d'attente
+state "EN_COURS" as EN_COURS : recherche des biens, génération\net stockage du PDF
+state "TERMINEE" as TERMINEE : le PDF est téléchargeable
+state "ERREUR" as ERREUR : aucun PDF disponible
+
+[*] --> EN_ATTENTE : création de la demande
+EN_ATTENTE --> EN_COURS : demarrer()\n[thread de la file disponible]
+EN_COURS --> TERMINEE : terminer(nomFichier)\n[PDF stocké]
+EN_COURS --> ERREUR : echouer()\n[exception pendant le traitement]
+TERMINEE --> [*]
+ERREUR --> [*]
+
+@enduml

@@ -1,0 +1,38 @@
+@startuml cas-utilisation
+!pragma layout smetana
+title Projet DVF - Diagramme de cas d'utilisation
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Utilisateur" as Utilisateur
+actor "Client de l'API" as Client
+actor "Horloge" as Horloge <<système>>
+
+rectangle "Application DVF" {
+  usecase "Demander un PDF\n(latitude, longitude, rayon)" as Demander
+  usecase "Suivre sa demande" as Suivre
+  usecase "Télécharger le PDF" as Telecharger
+  usecase "Consulter les biens en JSON\n(GET /api/biens)" as Consulter
+  usecase "Rechercher les biens\nd'une zone" as Rechercher
+  usecase "Importer le lot suivant\n(100 000 lignes)" as Importer
+}
+
+actor "Stockage S3" as S3 <<système>>
+actor "data.gouv.fr" as DataGouv <<système>>
+
+Utilisateur --> Demander
+Utilisateur --> Suivre
+Utilisateur --> Telecharger
+Client --> Consulter
+Horloge --> Importer
+
+Demander ..> Rechercher : <<include>>
+Consulter ..> Rechercher : <<include>>
+Suivre <.. Telecharger : <<extend>>\n[PDF terminé]
+
+Demander --> S3
+Telecharger --> S3
+Importer --> DataGouv
+
+@enduml
