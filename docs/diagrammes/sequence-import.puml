@@ -1,0 +1,57 @@
+@startuml sequence-import
+title Projet DVF - Diagramme de séquence : import planifié d'un lot de biens
+
+participant "Spring\n(planificateur)" as Spring
+box "adapter.in" #E6F7E6
+  participant ":ImportScheduler" as Scheduler
+end box
+box "application" #E3F0FF
+  participant ":ImporterBiensService" as Service <<ImporterBiensUseCase>>
+end box
+box "adapter.out" #F3E6F7
+  participant ":CsvBienSource" as Source <<SourceBiensPort>>
+  participant ":ConvertisseurLigneDvf" as Convertisseur
+  participant ":BienRepositoryAdapter" as Adapter <<BienRepositoryPort>>
+end box
+database "H2" as H2
+
+Spring -> Scheduler : lancerImport()\n(démarrage puis toutes les 5 min)
+activate Scheduler
+
+Scheduler -> Service : importerLotSuivant()
+activate Service
+
+Service -> Source : lire(position, 100000)
+activate Source
+opt fichier absent
+  Source -> Source : telechargerSiAbsent()
+end
+loop pour chaque ligne du lot
+  Source -> Convertisseur : convertir(ligne)
+  activate Convertisseur
+  Convertisseur --> Source : Optional<Bien>
+  deactivate Convertisseur
+end
+Source --> Service : List<Bien>
+deactivate Source
+
+Service -> Service : position += 100000
+
+opt liste non vide
+  Service -> Adapter : enregistrer(biens)
+  activate Adapter
+  loop chaque commune et mutation distincte
+    Adapter -> H2 : save(CommuneEntity / MutationEntity)
+  end
+  Adapter -> H2 : saveAll(BienEntity)
+  Adapter --> Service
+  deactivate Adapter
+end
+
+Service --> Scheduler : nombre de biens importés
+deactivate Service
+
+Scheduler -> Scheduler : journaliser le résultat
+deactivate Scheduler
+
+@enduml

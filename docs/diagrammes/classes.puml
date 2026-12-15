@@ -187,8 +187,16 @@ package "adapter.out" #F3E6F7 {
   interface BienJpaRepository <<Spring Data>> {
     + findByLatitudeBetweenAndLongitudeBetween(...) : List<BienEntity>
   }
+  interface MutationJpaRepository <<Spring Data>>
+  interface CommuneJpaRepository <<Spring Data>>
+  class ConvertisseurLigneDvf {
+    + convertir(ligne : String) : Optional<Bien>
+  }
   BienEntity "0..*" --> "1" MutationEntity : @ManyToOne
   BienEntity "0..*" --> "1" CommuneEntity : @ManyToOne
+  BienRepositoryAdapter --> MutationJpaRepository
+  BienRepositoryAdapter --> CommuneJpaRepository
+  CsvBienSource --> ConvertisseurLigneDvf
   class FileAttenteMemoire {
     - executeur : ExecutorService
   }

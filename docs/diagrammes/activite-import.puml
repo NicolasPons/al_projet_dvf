@@ -1,0 +1,41 @@
+@startuml activite-import
+title Projet DVF - Diagramme d'activité : import d'un lot de biens
+
+start
+:Déclenchement de l'import
+(au démarrage, puis toutes les 5 minutes);
+
+if (Fichier DVF présent dans data/ ?) then (non)
+  :Télécharger le fichier .csv.gz
+  depuis data.gouv.fr;
+else (oui)
+endif
+
+:Ouvrir le fichier et sauter
+l'en-tête + les lignes déjà importées;
+
+:Lire jusqu'à 100 000 lignes;
+
+repeat :Prendre la ligne suivante;
+  if (Latitude et longitude renseignées ?) then (oui)
+    :Créer le Bien avec
+    sa Mutation et sa Commune;
+  else (non)
+    :Ignorer la ligne;
+  endif
+repeat while (Reste-t-il des lignes dans le lot ?) is (oui)
+->non;
+
+:Avancer la position de 100 000 lignes;
+
+if (Au moins un bien lu ?) then (oui)
+  :Enregistrer les communes et mutations
+  (sans doublon);
+  :Enregistrer les biens;
+else (non : fin du fichier)
+endif
+
+:Journaliser le nombre de biens importés;
+stop
+
+@enduml

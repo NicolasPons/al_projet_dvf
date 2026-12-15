@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1960 1250" width="1960" height="1250" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="arr" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#374151"/></marker>
+<marker id="tri" markerWidth="15" markerHeight="14" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#fff" stroke="#6b7280" stroke-width="1.5"/></marker></defs>
+<rect width="1960" height="1250" fill="#fff"/>
+<text x="980.0" y="42" font-size="26" font-weight="700" fill="#1f2937" text-anchor="middle" >Projet DVF – Architecture hexagonale</text>
+<polygon points="540,580 660,130 1280,130 1400,580 1280,1030 660,1030" fill="#E3F0FF" stroke="#2b6cb0" stroke-width="3"/>
+<polygon points="645,860 690,735 1090,735 1135,860 1090,985 690,985" fill="#FFF4D6" stroke="#b7791f" stroke-width="2.5"/>
+<text x="110" y="88" font-size="15" font-weight="700" fill="#4b5563" text-anchor="middle" >MONDE EXTÉRIEUR</text>
+<text x="110" y="108" font-size="12.5" font-weight="400" fill="#4b5563" text-anchor="middle" >qui nous sollicite</text>
+<text x="340" y="88" font-size="15" font-weight="700" fill="#2f855a" text-anchor="middle" >ADAPTATEURS ENTRANTS</text>
+<text x="340" y="108" font-size="12.5" font-weight="400" fill="#2f855a" text-anchor="middle" >adapter.in</text>
+<text x="970" y="88" font-size="15" font-weight="700" fill="#2b6cb0" text-anchor="middle" >APPLICATION</text>
+<text x="970" y="108" font-size="12.5" font-weight="400" fill="#2b6cb0" text-anchor="middle" >application : port.in, service, port.out</text>
+<text x="1610" y="88" font-size="15" font-weight="700" fill="#805ad5" text-anchor="middle" >ADAPTATEURS SORTANTS</text>
+<text x="1610" y="108" font-size="12.5" font-weight="400" fill="#805ad5" text-anchor="middle" >adapter.out</text>
+<text x="1860" y="88" font-size="15" font-weight="700" fill="#4b5563" text-anchor="middle" >TECHNOLOGIES</text>
+<text x="1860" y="108" font-size="12.5" font-weight="400" fill="#4b5563" text-anchor="middle" >ce que l’on utilise</text>
+<text x="730" y="172" font-size="14" font-weight="700" fill="#2b6cb0" text-anchor="middle" >Ports entrants</text>
+<text x="955" y="172" font-size="14" font-weight="700" fill="#2b6cb0" text-anchor="middle" >Services</text>
+<text x="1205" y="152" font-size="14" font-weight="700" fill="#2b6cb0" text-anchor="middle" >Ports sortants</text>
+<path d="M190,230 H226" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<path d="M450,230 H596.3333333333334" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<path d="M845,230 H800.3333333333334" fill="none" stroke-width="1.8" stroke="#6b7280" stroke-dasharray="7 5" marker-end="url(#tri)"/>
+<rect x="30" y="194.0" width="160" height="72" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="110.0" y="218.0" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >Horloge Spring</text>
+<text x="110.0" y="235.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >au démarrage, puis</text>
+<text x="110.0" y="252.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >toutes les 5 min</text>
+<rect x="230" y="199.0" width="220" height="62" rx="8" fill="#E6F7E6" stroke="#2f855a" stroke-width="1.8"/>
+<text x="340.0" y="226.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >ImportScheduler</text>
+<text x="340.0" y="243.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >@Scheduled</text>
+<rect x="598.3333333333334" y="204.0" width="200" height="52" rx="24" fill="#fff" stroke="#2b6cb0" stroke-width="1.8"/>
+<text x="698.3333333333334" y="226.5" font-size="11.5" font-weight="400" fill="#2b6cb0" text-anchor="middle" font-style="italic">«port entrant»</text>
+<text x="698.3333333333334" y="243.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >ImporterBiensUseCase</text>
+<rect x="845" y="202.0" width="220" height="56" rx="8" fill="#cfe3fb" stroke="#2b6cb0" stroke-width="1.8"/>
+<text x="955.0" y="226.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >ImporterBiensService</text>
+<text x="955.0" y="243.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >import par lots de 100 000 lignes</text>
+<path d="M190,400 H226" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<path d="M450,400 H551.0" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<path d="M845,400 H755.0" fill="none" stroke-width="1.8" stroke="#6b7280" stroke-dasharray="7 5" marker-end="url(#tri)"/>
+<rect x="30" y="364.0" width="160" height="72" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="110.0" y="396.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >Client HTTP</text>
+<text x="110.0" y="413.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >API REST / Swagger</text>
+<rect x="230" y="354.0" width="220" height="92" rx="8" fill="#E6F7E6" stroke="#2f855a" stroke-width="1.8"/>
+<text x="340.0" y="388.0" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >BienController</text>
+<text x="340.0" y="405.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >GET /api/biens</text>
+<text x="340.0" y="422.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >renvoie des BienResponse (DTO)</text>
+<rect x="553.0" y="374.0" width="200" height="52" rx="24" fill="#fff" stroke="#2b6cb0" stroke-width="1.8"/>
+<text x="653.0" y="396.5" font-size="11.5" font-weight="400" fill="#2b6cb0" text-anchor="middle" font-style="italic">«port entrant»</text>
+<text x="653.0" y="413.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >RechercherBiensUseCase</text>
+<rect x="845" y="372.0" width="220" height="56" rx="8" fill="#cfe3fb" stroke="#2b6cb0" stroke-width="1.8"/>
+<text x="955.0" y="396.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >RechercherBiensService</text>
+<text x="955.0" y="413.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >calcule la zone de recherche</text>
+<path d="M190,620 H226" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<path d="M450,620 H513.6666666666666" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<path d="M845,620 H717.6666666666666" fill="none" stroke-width="1.8" stroke="#6b7280" stroke-dasharray="7 5" marker-end="url(#tri)"/>
+<rect x="30" y="584.0" width="160" height="72" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="110.0" y="608.0" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >Navigateur</text>
+<text x="110.0" y="625.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >formulaire et suivi</text>
+<text x="110.0" y="642.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >(Thymeleaf)</text>
+<rect x="230" y="574.0" width="220" height="92" rx="8" fill="#E6F7E6" stroke="#2f855a" stroke-width="1.8"/>
+<text x="340.0" y="599.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >PdfController</text>
+<text x="340.0" y="616.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >GET /   ·   POST /pdf</text>
+<text x="340.0" y="633.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >GET /pdf/{id}</text>
+<text x="340.0" y="650.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >GET /pdf/{id}/fichier</text>
+<rect x="515.6666666666666" y="594.0" width="200" height="52" rx="24" fill="#fff" stroke="#2b6cb0" stroke-width="1.8"/>
+<text x="615.6666666666666" y="616.5" font-size="11.5" font-weight="400" fill="#2b6cb0" text-anchor="middle" font-style="italic">«port entrant»</text>
+<text x="615.6666666666666" y="633.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >DemanderPdfUseCase</text>
+<rect x="845" y="592.0" width="220" height="56" rx="8" fill="#cfe3fb" stroke="#2b6cb0" stroke-width="1.8"/>
+<text x="955.0" y="616.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >DemanderPdfService</text>
+<text x="955.0" y="633.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >valide, met en file, génère</text>
+<path d="M900,592 V515 H650 V428" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<text x="775" y="508" font-size="12" font-weight="400" fill="#374151" text-anchor="middle" font-style="italic">réutilise la recherche</text>
+<path d="M1490,190 H1333.0" fill="none" stroke-width="1.8" stroke="#6b7280" stroke-dasharray="7 5" marker-end="url(#tri)"/>
+<path d="M1730,190 H1780" fill="none" stroke-width="1.8" stroke="#9ca3af"/>
+<rect x="1126.0" y="164.0" width="205" height="52" rx="24" fill="#fff" stroke="#2b6cb0" stroke-width="1.8"/>
+<text x="1228.5" y="186.5" font-size="11.5" font-weight="400" fill="#2b6cb0" text-anchor="middle" font-style="italic">«port sortant»</text>
+<text x="1228.5" y="203.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >SourceBiensPort</text>
+<rect x="1490" y="159.0" width="240" height="62" rx="8" fill="#F3E6F7" stroke="#805ad5" stroke-width="1.8"/>
+<text x="1610.0" y="186.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >CsvBienSource</text>
+<text x="1610.0" y="203.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >+ ConvertisseurLigneDvf</text>
+<rect x="1780" y="162.0" width="160" height="56" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1860.0" y="186.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >Fichier CSV .gz</text>
+<text x="1860.0" y="203.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >data.gouv.fr</text>
+<path d="M1490,330 H1370.3333333333333" fill="none" stroke-width="1.8" stroke="#6b7280" stroke-dasharray="7 5" marker-end="url(#tri)"/>
+<path d="M1730,330 H1780" fill="none" stroke-width="1.8" stroke="#9ca3af"/>
+<rect x="1163.3333333333333" y="304.0" width="205" height="52" rx="24" fill="#fff" stroke="#2b6cb0" stroke-width="1.8"/>
+<text x="1265.8333333333333" y="326.5" font-size="11.5" font-weight="400" fill="#2b6cb0" text-anchor="middle" font-style="italic">«port sortant»</text>
+<text x="1265.8333333333333" y="343.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >BienRepositoryPort</text>
+<rect x="1490" y="284.0" width="240" height="92" rx="8" fill="#F3E6F7" stroke="#805ad5" stroke-width="1.8"/>
+<text x="1610.0" y="309.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >BienRepositoryAdapter</text>
+<text x="1610.0" y="326.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >3 JpaRepository (Spring Data)</text>
+<text x="1610.0" y="343.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >BienEntity · MutationEntity</text>
+<text x="1610.0" y="360.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >CommuneEntity</text>
+<rect x="1780" y="302.0" width="160" height="56" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1860.0" y="326.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >Base H2</text>
+<text x="1860.0" y="343.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >en mémoire, via JPA</text>
+<path d="M1490,470 H1407.6666666666667" fill="none" stroke-width="1.8" stroke="#6b7280" stroke-dasharray="7 5" marker-end="url(#tri)"/>
+<path d="M1730,470 H1780" fill="none" stroke-width="1.8" stroke="#9ca3af"/>
+<rect x="1200.6666666666667" y="444.0" width="205" height="52" rx="24" fill="#fff" stroke="#2b6cb0" stroke-width="1.8"/>
+<text x="1303.1666666666667" y="466.5" font-size="11.5" font-weight="400" fill="#2b6cb0" text-anchor="middle" font-style="italic">«port sortant»</text>
+<text x="1303.1666666666667" y="483.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >DemandePdfRepositoryPort</text>
+<rect x="1490" y="439.0" width="240" height="62" rx="8" fill="#F3E6F7" stroke="#805ad5" stroke-width="1.8"/>
+<text x="1610.0" y="466.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >DemandePdfRepositoryMemoire</text>
+<text x="1610.0" y="483.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >ConcurrentHashMap</text>
+<rect x="1780" y="442.0" width="160" height="56" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1860.0" y="475.0" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >Mémoire JVM</text>
+<path d="M1490,590 H1434.3333333333333" fill="none" stroke-width="1.8" stroke="#6b7280" stroke-dasharray="7 5" marker-end="url(#tri)"/>
+<path d="M1730,590 H1780" fill="none" stroke-width="1.8" stroke="#9ca3af"/>
+<rect x="1227.3333333333333" y="564.0" width="205" height="52" rx="24" fill="#fff" stroke="#2b6cb0" stroke-width="1.8"/>
+<text x="1329.8333333333333" y="586.5" font-size="11.5" font-weight="400" fill="#2b6cb0" text-anchor="middle" font-style="italic">«port sortant»</text>
+<text x="1329.8333333333333" y="603.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >FileAttentePort</text>
+<rect x="1490" y="559.0" width="240" height="62" rx="8" fill="#F3E6F7" stroke="#805ad5" stroke-width="1.8"/>
+<text x="1610.0" y="586.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >FileAttenteMemoire</text>
+<text x="1610.0" y="603.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >ExecutorService, 1 thread</text>
+<rect x="1780" y="562.0" width="160" height="56" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1860.0" y="595.0" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >Thread « file-pdf »</text>
+<path d="M1490,710 H1402.3333333333333" fill="none" stroke-width="1.8" stroke="#6b7280" stroke-dasharray="7 5" marker-end="url(#tri)"/>
+<path d="M1730,710 H1780" fill="none" stroke-width="1.8" stroke="#9ca3af"/>
+<rect x="1195.3333333333333" y="684.0" width="205" height="52" rx="24" fill="#fff" stroke="#2b6cb0" stroke-width="1.8"/>
+<text x="1297.8333333333333" y="706.5" font-size="11.5" font-weight="400" fill="#2b6cb0" text-anchor="middle" font-style="italic">«port sortant»</text>
+<text x="1297.8333333333333" y="723.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >GenerateurPdfPort</text>
+<rect x="1490" y="679.0" width="240" height="62" rx="8" fill="#F3E6F7" stroke="#805ad5" stroke-width="1.8"/>
+<text x="1610.0" y="706.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >GenerateurPdfOpenPdf</text>
+<text x="1610.0" y="723.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >mise en page du PDF</text>
+<rect x="1780" y="682.0" width="160" height="56" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1860.0" y="706.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >OpenPDF</text>
+<text x="1860.0" y="723.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >bibliothèque</text>
+<path d="M1490,830 H1370.3333333333333" fill="none" stroke-width="1.8" stroke="#6b7280" stroke-dasharray="7 5" marker-end="url(#tri)"/>
+<path d="M1730,830 H1780" fill="none" stroke-width="1.8" stroke="#9ca3af"/>
+<rect x="1163.3333333333333" y="804.0" width="205" height="52" rx="24" fill="#fff" stroke="#2b6cb0" stroke-width="1.8"/>
+<text x="1265.8333333333333" y="826.5" font-size="11.5" font-weight="400" fill="#2b6cb0" text-anchor="middle" font-style="italic">«port sortant»</text>
+<text x="1265.8333333333333" y="843.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >StockagePdfPort</text>
+<rect x="1490" y="799.0" width="240" height="62" rx="8" fill="#F3E6F7" stroke="#805ad5" stroke-width="1.8"/>
+<text x="1610.0" y="826.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >StockageS3</text>
+<text x="1610.0" y="843.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >client MinIO</text>
+<rect x="1780" y="802.0" width="160" height="56" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1860.0" y="826.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >Stockage S3</text>
+<text x="1860.0" y="843.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >SeaweedFS (Docker)</text>
+<path d="M1065,220 L1124,190" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<path d="M1065,242 L1159,322" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<path d="M1065,400 L1163,338" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<path d="M1065,602 L1199,470" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<path d="M1065,614 L1225,590" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<path d="M1065,628 L1193,710" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<path d="M1065,640 L1161,830" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<path d="M955,648 V731" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<text x="965" y="694" font-size="12" font-weight="400" fill="#374151" text-anchor="start" font-style="italic">manipule</text>
+<text x="890" y="762" font-size="14" font-weight="700" fill="#b7791f" text-anchor="middle" >DOMAINE (domain) – Java pur</text>
+<path d="M805,815 H840 M940,815 H975 M865,915 H925" stroke="#b7791f" stroke-width="1.6"/>
+<rect x="695" y="791.0" width="110" height="48" rx="8" fill="#fff" stroke="#b7791f" stroke-width="1.8"/>
+<text x="750.0" y="811.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >Commune</text>
+<text x="750.0" y="828.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >record</text>
+<rect x="840" y="791.0" width="100" height="48" rx="8" fill="#fff" stroke="#b7791f" stroke-width="1.8"/>
+<text x="890.0" y="811.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >Bien</text>
+<text x="890.0" y="828.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >record</text>
+<rect x="975" y="791.0" width="110" height="48" rx="8" fill="#fff" stroke="#b7791f" stroke-width="1.8"/>
+<text x="1030.0" y="811.5" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >Mutation</text>
+<text x="1030.0" y="828.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >record</text>
+<rect x="715" y="883.0" width="150" height="64" rx="8" fill="#fff" stroke="#b7791f" stroke-width="1.8"/>
+<text x="790.0" y="903.0" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >DemandePdf</text>
+<text x="790.0" y="920.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >demarrer · terminer</text>
+<text x="790.0" y="937.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >echouer</text>
+<rect x="925" y="883.0" width="145" height="64" rx="8" fill="#fff" stroke="#b7791f" stroke-width="1.8"/>
+<text x="997.5" y="903.0" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >StatutDemande</text>
+<text x="997.5" y="920.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >EN_ATTENTE · EN_COURS</text>
+<text x="997.5" y="937.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle" >TERMINEE · ERREUR</text>
+<text x="808" y="808" font-size="12" font-weight="700" fill="#b7791f" text-anchor="start" >1</text>
+<text x="837" y="808" font-size="12" font-weight="700" fill="#b7791f" text-anchor="end" >*</text>
+<text x="943" y="808" font-size="12" font-weight="700" fill="#b7791f" text-anchor="start" >*</text>
+<text x="972" y="808" font-size="12" font-weight="700" fill="#b7791f" text-anchor="end" >1</text>
+<rect x="540" y="1060" width="860" height="56" rx="8" fill="#eeeeee" stroke="#6b7280" stroke-width="1.8"/>
+<text x="970" y="1084" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle" >config – BeanConfig</text>
+<text x="970" y="1103" font-size="12.5" font-weight="400" fill="#4b5563" text-anchor="middle" >crée les services et leur injecte les adaptateurs : Spring reste hors du cœur</text>
+<rect x="30" y="1140" width="1900" height="80" rx="8" fill="#fff" stroke="#d1d5db"/>
+<text x="50" y="1185" font-size="14" font-weight="700" fill="#1f2937" text-anchor="start" >Légende</text>
+<path d="M150,1180 H210" fill="none" stroke-width="1.8" stroke="#374151" marker-end="url(#arr)"/>
+<text x="222" y="1185" font-size="13" font-weight="400" fill="#1f2937" text-anchor="start" >appelle / utilise</text>
+<path d="M360,1180 H420" fill="none" stroke-width="1.8" stroke="#6b7280" stroke-dasharray="7 5" marker-end="url(#tri)"/>
+<text x="432" y="1185" font-size="13" font-weight="400" fill="#1f2937" text-anchor="start" >implémente l’interface (port)</text>
+<rect x="670" y="1170" width="20" height="20" rx="4" fill="#E6F7E6" stroke="#2f855a" stroke-width="1.8"/>
+<text x="698" y="1185" font-size="13" font-weight="400" fill="#1f2937" text-anchor="start" >adaptateur entrant</text>
+<rect x="850" y="1170" width="20" height="20" rx="4" fill="#E3F0FF" stroke="#2b6cb0" stroke-width="1.8"/>
+<text x="878" y="1185" font-size="13" font-weight="400" fill="#1f2937" text-anchor="start" >application</text>
+<rect x="985" y="1170" width="20" height="20" rx="4" fill="#FFF4D6" stroke="#b7791f" stroke-width="1.8"/>
+<text x="1013" y="1185" font-size="13" font-weight="400" fill="#1f2937" text-anchor="start" >domaine</text>
+<rect x="1100" y="1170" width="20" height="20" rx="4" fill="#F3E6F7" stroke="#805ad5" stroke-width="1.8"/>
+<text x="1128" y="1185" font-size="13" font-weight="400" fill="#1f2937" text-anchor="start" >adaptateur sortant</text>
+<text x="1910" y="1185" font-size="14" font-weight="700" fill="#2b6cb0" text-anchor="end" >Règle : adapter → application → domain, jamais l’inverse</text>
+</svg>
